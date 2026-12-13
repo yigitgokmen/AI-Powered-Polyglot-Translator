@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { store, UserRole } from '../repositories/store';
+import { store } from '../repositories/store';
 import { hashPassword, signToken, verifyPassword } from '../services/authService';
 import {
   generateDialogueAndFeedback,
@@ -15,7 +15,7 @@ apiRouter.get('/health', (_req: Request, res: Response) => {
 });
 
 apiRouter.post('/auth/register', (req: Request, res: Response) => {
-  const { username, email, password, preferredLanguage = 'en', role = 'learner' } = req.body ?? {};
+  const { username, email, password, preferredLanguage = 'en' } = req.body ?? {};
 
   if (!username || !email || !password || String(password).length < 6) {
     res.status(400).json({
@@ -29,12 +29,11 @@ apiRouter.post('/auth/register', (req: Request, res: Response) => {
     return;
   }
 
-  const safeRole: UserRole = role === 'admin' ? 'admin' : 'learner';
   const user = store.createUser({
     username: String(username).trim(),
     email: String(email).trim().toLowerCase(),
     passwordHash: hashPassword(String(password)),
-    role: safeRole,
+    role: 'learner',
     preferredLanguage: String(preferredLanguage),
   });
 

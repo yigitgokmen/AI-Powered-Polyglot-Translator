@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { app } from '../src/app';
 import { store } from '../src/repositories/store';
+import { hashPassword } from '../src/services/authService';
 
 beforeEach(() => {
   store.reset();
@@ -86,7 +87,7 @@ describe('Translation Endpoint', () => {
 });
 
 describe('Topics & RBAC', () => {
-  it('lists topics, blocks learner creation (403), and allows admin CRUD', async () => {
+  it('lists topics, ignores admin role on register, blocks learner (403), and allows admin CRUD', async () => {
     const list = await request(app).get('/api/v1/topics');
     expect(list.status).toBe(200);
     expect(list.body.topics.length).toBeGreaterThanOrEqual(2);
@@ -95,7 +96,10 @@ describe('Topics & RBAC', () => {
       username: 'learner1',
       email: 'learner@example.com',
       password: 'password123',
+      role: 'admin',
     });
+    expect(learner.status).toBe(201);
+    expect(learner.body.user.role).toBe('learner');
 
     const forbidden = await request(app)
       .post('/api/v1/topics')
@@ -103,22 +107,29 @@ describe('Topics & RBAC', () => {
       .send({ title: 'Travel', description: 'Airport dialogue' });
     expect(forbidden.status).toBe(403);
 
-    const admin = await request(app).post('/api/v1/auth/register').send({
+    store.createUser({
       username: 'admin1',
       email: 'admin@example.com',
-      password: 'password123',
+      passwordHash: hashPassword('password123'),
       role: 'admin',
+      preferredLanguage: 'en',
     });
+
+    const adminLogin = await request(app).post('/api/v1/auth/login').send({
+      email: 'admin@example.com',
+      password: 'password123',
+    });
+    expect(adminLogin.status).toBe(200);
 
     const created = await request(app)
       .post('/api/v1/topics')
-      .set('Authorization', `Bearer ${admin.body.token}`)
+      .set('Authorization', `Bearer ${adminLogin.body.token}`)
       .send({ title: 'Travel', description: 'Airport dialogue' });
     expect(created.status).toBe(201);
 
     const deleted = await request(app)
       .delete(`/api/v1/topics/${created.body.topic.topicId}`)
-      .set('Authorization', `Bearer ${admin.body.token}`);
+      .set('Authorization', `Bearer ${adminLogin.body.token}`);
     expect(deleted.status).toBe(204);
   });
 });
