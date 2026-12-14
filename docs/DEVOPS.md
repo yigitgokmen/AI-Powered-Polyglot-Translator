@@ -24,3 +24,27 @@ To prevent credential leaks in the repository:
 - **`feature/*` branches:** Every task is tracked via a GitHub Issue, implemented on a dedicated feature branch, and merged into `develop` after at least one peer approval (Code Review).
 - **Commit History Integrity:** Pull Requests are merged using standard merge commits (no force-push or history rewriting) so every team member's contributions remain fully auditable.
 - **Release Tagging:** Each completed sprint is frozen on `main` using semantic sprint tags (`sprint-1`, `sprint-2`, etc.).
+---
+
+## Sprint 3: Continuous Integration (CI) Pipeline
+
+### Workflow Overview
+The project uses **GitHub Actions** (`.github/workflows/ci.yml`) to automatically verify code quality on every `push` and `pull_request` targeting `develop` and `main`.
+
+### Pipeline Stages
+1. **Checkout & Setup:** Pulls repository code and configures the Node.js runtime environment.
+2. **Dependency Installation:** Installs locked dependencies cleanly (`npm ci`).
+3. **Build Verification:** Compiles the application (`npm run build`) to ensure there are no syntax or type errors.
+4. **Automated Unit Tests & Coverage:** Runs the test suite with coverage reporting (`npm test -- --coverage`) and verifies that unit-test coverage meets the **>= 50%** requirement.
+
+### Viewing Results
+All pipeline runs, logs, and test coverage summaries are publicly accessible under the **Actions** tab of the GitHub repository.
+
+---
+
+## Final Submission Plan: Docker & docker-compose Architecture
+
+To ensure the system starts with a single command (`docker-compose up --build`) for the Week 10 Final Submission, the containerization plan consists of:
+* **`backend` service:** Node.js + Express/TypeScript API container built via `backend/Dockerfile`, configured via `.env`.
+* **`frontend` service:** Static/UI container serving the web client.
+* **`db` service:** MySQL 8 container initialized automatically with `database/schema.sql` and a persistent volume.
