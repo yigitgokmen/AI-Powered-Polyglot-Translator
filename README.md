@@ -10,7 +10,7 @@ An interactive, AI-powered contextual translation and conversational language le
 - **Contextual AI Translation:** Real-time, context-aware translation powered by Google Gemini API (`POST /api/v1/translate`).
 - **Topics & Practice Sessions:** Curated conversation topics (`GET /api/v1/topics`) and session management (`POST /api/v1/sessions`).
 - **Interactive Web Interface:** Responsive React + Vite + TypeScript frontend connected to the REST API.
-- **Automated CI & Testing:** GitHub Actions CI pipeline executing TypeScript builds and Jest + Supertest unit tests exceeding the **≥50% code coverage** threshold (~85% achieved).
+- **Automated CI & Testing:** GitHub Actions CI pipeline executing TypeScript builds and Jest + Supertest unit tests exceeding the **≥50% code coverage** threshold (89.36% statement coverage; 12/12 tests passing).
 
 ---
 
