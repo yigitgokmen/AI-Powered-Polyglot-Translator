@@ -168,3 +168,106 @@ describe('Conversation Sessions & Grammar Feedback', () => {
     expect(history.body.messages).toHaveLength(2);
   });
 });
+
+describe('Session Error Handling', () => {
+  it('returns 404 when creating a session with an invalid topic ID', async () => {
+    const reg = await request(app).post('/api/v1/auth/register').send({
+      username: 'testuser',
+      email: 'testuser@example.com',
+      password: 'password123',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/sessions')
+      .set('Authorization', `Bearer ${reg.body.token}`)
+      .send({ topicId: 999999 });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 400 when sending an empty message', async () => {
+    const reg = await request(app).post('/api/v1/auth/register').send({
+      username: 'speaker',
+      email: 'speaker@example.com',
+      password: 'password123',
+    });
+
+    const session = await request(app)
+      .post('/api/v1/sessions')
+      .set('Authorization', `Bearer ${reg.body.token}`)
+      .send({ topicId: 1, languageCode: 'en' });
+
+    const res = await request(app)
+      .post(`/api/v1/sessions/${session.body.session.sessionId}/messages`)
+      .set('Authorization', `Bearer ${reg.body.token}`)
+      .send({ contentText: '   ' });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 when sending a message to a non-existent session', async () => {
+    const reg = await request(app).post('/api/v1/auth/register').send({
+      username: 'speaker',
+      email: 'speaker@example.com',
+      password: 'password123',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/sessions/999999/messages')
+      .set('Authorization', `Bearer ${reg.body.token}`)
+      .send({ contentText: 'Hello' });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('prevents users from sending messages to another user session', async () => {
+    const owner = await request(app).post('/api/v1/auth/register').send({
+      username: 'owner',
+      email: 'owner@example.com',
+      password: 'password123',
+    });
+
+    const other = await request(app).post('/api/v1/auth/register').send({
+      username: 'other',
+      email: 'other@example.com',
+      password: 'password123',
+    });
+
+    const session = await request(app)
+      .post('/api/v1/sessions')
+      .set('Authorization', `Bearer ${owner.body.token}`)
+      .send({ topicId: 1, languageCode: 'en' });
+
+    const res = await request(app)
+      .post(`/api/v1/sessions/${session.body.session.sessionId}/messages`)
+      .set('Authorization', `Bearer ${other.body.token}`)
+      .send({ contentText: 'Hello' });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('prevents users from viewing another user session history', async () => {
+    const owner = await request(app).post('/api/v1/auth/register').send({
+      username: 'owner',
+      email: 'owner@example.com',
+      password: 'password123',
+    });
+
+    const other = await request(app).post('/api/v1/auth/register').send({
+      username: 'other',
+      email: 'other@example.com',
+      password: 'password123',
+    });
+
+    const session = await request(app)
+      .post('/api/v1/sessions')
+      .set('Authorization', `Bearer ${owner.body.token}`)
+      .send({ topicId: 1, languageCode: 'en' });
+
+    const res = await request(app)
+      .get(`/api/v1/sessions/${session.body.session.sessionId}`)
+      .set('Authorization', `Bearer ${other.body.token}`);
+
+    expect(res.status).toBe(403);
+  });
+});
