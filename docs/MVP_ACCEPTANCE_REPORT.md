@@ -17,7 +17,7 @@ To deliver a functional, end-to-end working product within the Sprint 3 deadline
 - **Contextual AI Translation & Dialogue (`FR6`, `FR8`, `FR15`):** Real-time contextual translation and conversational practice powered by the Google Gemini API (with graceful fallback/error handling).
 - **Topic & Session Orchestration (`FR4`, `FR13`):** Listing curated practice topics (`GET /api/v1/topics`) and creating/managing practice sessions (`POST /api/v1/sessions`).
 - **Interactive Frontend SPA (`React + Vite + TypeScript`):** User-facing interface connecting directly to the REST API (`/api/v1`) for authentication, translation, and practice sessions.
-- **Automated Quality & CI Verification:** GitHub Actions CI pipeline running TypeScript build checks and automated Jest + Supertest unit tests exceeding the ≥50% code coverage threshold (~85% achieved).
+- **Automated Quality & CI Verification:** GitHub Actions CI pipeline running TypeScript build checks and automated Jest + Supertest unit tests exceeding the ≥50% code coverage threshold (89.36% statement coverage; 12/12 tests passing).
 
 ### 1.2 Deferred & Excluded Items (Post-MVP / Out of Scope)
 - **Deferred to Post-MVP Enhancements:** Advanced analytics dashboard visualizations (`FR14`), full admin CRUD UI screens (`FR17`, `FR18`), and multi-turn historical transcript filtering (`FR13` extended views).
@@ -61,4 +61,4 @@ To deliver a functional, end-to-end working product within the Sprint 3 deadline
 ---
 
 ## 4. Product Owner Sign-Off
-All core Sprint 3 MVP deliverables—working backend API, React/Vite frontend, automated unit test suite (>50% coverage), and GitHub Actions CI pipeline—have been reviewed against `docs/SRS.md` and `docs/PRODUCT_BACKLOG.md` and are **approved for Sprint 3 Release**.
+All core Sprint 3 MVP deliverables—working backend API, React/Vite frontend, automated unit test suite (>50% coverage; 89.36% statement coverage, 12/12 tests passing), and GitHub Actions CI pipeline—have been reviewed against `docs/SRS.md` and `docs/PRODUCT_BACKLOG.md` and are **approved for Sprint 3 Release**.
