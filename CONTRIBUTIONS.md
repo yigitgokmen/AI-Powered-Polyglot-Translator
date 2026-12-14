@@ -78,8 +78,8 @@ This section documents the GitHub contributions, assigned responsibilities, Issu
 - **GitHub Username:** furkanyilmaz706
 - **Assigned Issue:** [Issue #35](https://github.com/yigitgokmen/AI-Powered-Polyglot-Translator/issues/35)
 - **Role:** Scrum Master
-- **Pull Request:** Pending
-- **Commit:** Pending
+- - **Pull Request:** [PR #42](https://github.com/yigitgokmen/AI-Powered-Polyglot-Translator/pull/42)
+- **Commit:** [532cf7b](https://github.com/yigitgokmen/AI-Powered-Polyglot-Translator/commit/532cf7b)
 
 **Responsibilities and Contributions:**
 - Coordinated Sprint 3 activities and team communication.
