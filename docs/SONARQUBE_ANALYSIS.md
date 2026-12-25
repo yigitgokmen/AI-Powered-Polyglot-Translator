@@ -79,4 +79,4 @@ The project uses SonarQube Cloud's default **Sonar way** Quality Gate. All condi
 * **Code Duplication:** `0.0%` duplicated lines across the analyzed 3.1k lines of code.
 * **Test Coverage Note:** Backend statement coverage exceeds the project threshold, while frontend components currently do not have unit test coverage reported via LCOV, resulting in a combined repository coverage of **41.6%**.
 
-*(Note: Five legacy issues from an earlier unscoped scan
+*(Note: Five legacy issues from an earlier unscoped scan involving `ui-prototype.html` and `.github/workflows/ci.yml` were marked as resolved once analysis scope was properly configured to `backend/src` and `frontend/src`.)*
