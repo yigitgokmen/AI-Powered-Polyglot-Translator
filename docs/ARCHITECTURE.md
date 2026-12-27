@@ -95,3 +95,10 @@ The sequence diagram details the end-to-end runtime flow of a single real-time s
 | **ADR-02** | **Google Gemini API for Dialogue & Grammar** | Consolidates contextual conversation and grammar analysis into a single free-tier API call per turn. | Subject to free-tier rate limits and occasional latency spikes. |
 | **ADR-03** | **Layered REST Architecture (Node.js + Express + TS)** | Strong typing with TypeScript improves maintainability; clear controller-service-repository boundaries simplify unit testing. | Monolithic backend is sufficient for academic scale but would require horizontal scaling for high concurrency. |
 | **ADR-04** | **Local MySQL via XAMPP** | Zero-cost relational storage with strict schema enforcement for structured transcripts and feedback logs. | Tied to local deployment environment unless migrated to a cloud RDBMS later. |
+
+---
+
+## 5. Known Limitations & Current Runtime Configuration
+
+* **In-Memory Data Store (MVP Scope):** Although the relational database schema (`database/schema.sql`) and MySQL service are provisioned within the Docker Compose environment, the current backend implementation (`backend/src`) utilizes an `InMemoryStore` for rapid MVP iteration and deterministic automated testing. Application state (users, sessions, and translation history) resets upon backend container restart. Migrating the repository layer to persistent MySQL queries (`mysql2`) is tracked as architectural technical debt in `docs/TECHNICAL_DEBT_REPORT.md` for post-MVP releases.
+* **AI Translation Fallback Mode:** When a live `GEMINI_API_KEY` is not provided in the environment (e.g., default local or Docker evaluations), the translation service automatically runs in a graceful fallback mode so the application remains functional without crashing.
