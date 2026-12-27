@@ -2,6 +2,7 @@
 import request from 'supertest';
 import { app } from '../src/app';
 import { store } from '../src/repositories/store';
+import { hashPassword } from '../src/services/authService';
 
 beforeEach(() => {
   store.reset();
@@ -104,5 +105,60 @@ describe('Integration: Translation Service', () => {
     expect(response.body.sourceLang).toBe('en');
     expect(response.body.targetLang).toBe('tr');
     expect(response.body.provider).toBe('fallback');
+  });
+});
+
+describe('Integration: Admin Authorization and Session History', () => {
+  it('allows an admin to view another user session history', async () => {
+    const learnerRegistration = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        username: 'history-owner',
+        email: 'owner@example.com',
+        password: 'password123',
+      });
+
+    expect(learnerRegistration.status).toBe(201);
+
+    const learnerToken = learnerRegistration.body.token as string;
+
+    const sessionResponse = await request(app)
+      .post('/api/v1/sessions')
+      .set('Authorization', `Bearer ${learnerToken}`)
+      .send({ topicId: 1, languageCode: 'en' });
+
+    expect(sessionResponse.status).toBe(201);
+
+    const sessionId = sessionResponse.body.session.sessionId as number;
+
+    store.createUser({
+      username: 'integration-admin',
+      email: 'admin@example.com',
+      passwordHash: hashPassword('adminpassword123'),
+      role: 'admin',
+      preferredLanguage: 'en',
+    });
+
+    const adminLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'admin@example.com',
+        password: 'adminpassword123',
+      });
+
+    expect(adminLogin.status).toBe(200);
+
+    const adminToken = adminLogin.body.token as string;
+
+    const adminHistory = await request(app)
+      .get(`/api/v1/sessions/${sessionId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(adminHistory.status).toBe(200);
+    expect(adminHistory.body.session.sessionId).toBe(sessionId);
+    expect(adminHistory.body.session.userId).toBe(
+      learnerRegistration.body.user.userId
+    );
+    expect(adminHistory.body.messages).toEqual([]);
   });
 });
