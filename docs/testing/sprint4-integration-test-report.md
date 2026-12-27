@@ -44,6 +44,15 @@ Note: The current backend uses an in-memory data store. These tests do not verif
 - Verify source and target language information.
 - Verify the fallback translation provider in the test environment.
 
+### 3.4 Admin Authorization and Session History Integration
+
+- Register a learner through the API.
+- Create a learning session for that learner.
+- Create an admin user with a securely hashed password.
+- Authenticate the admin through the login API.
+- Verify that the admin can access another user's session history.
+- Verify that the returned session belongs to the original learner.
+
 ## 4. Test Execution
 
 Run the following commands from the backend directory:
@@ -56,14 +65,15 @@ npm test -- --runInBand
 ## 5. Test Results
 
 - Test suites passed: 2
-- Total tests passed: 15
+- Total tests passed: 16
 - Failed tests: 0
-- Integration tests added: 3
+- Integration tests added: 4
+- API tests: 12
 
 All test suites executed successfully.
 
 ## 6. Conclusion
 
-The integration tests successfully verified the main backend workflows, including authentication, session management, messaging, grammar feedback, translation, and data persistence through the in-memory store.
+The integration tests successfully verified the main backend workflows, including authentication, session management, messaging, grammar feedback, translation, admin authorization, and data persistence through the in-memory store.
 
 The tests provide additional confidence that the backend components work together correctly.
